@@ -341,7 +341,7 @@ const sortF=a=>a.sort((x,y)=>x.code.localeCompare(y.code,"ar",{numeric:true}));
 const uid=()=>crypto.randomUUID?.()||"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 const ERR=e=>{console.error(e);const m=String(e?.message||e);return /fetch|network/i.test(m)?"تعذّر الاتصال. تحقّقي من الإنترنت ثم أعيدي المحاولة.":/relation|schema cache|does not exist/i.test(m)?"قاعدة البيانات تحتاج تحديثًا. شغّلي ملف database.sql في Supabase ثم أعيدي المحاولة.":/JWT|expired/i.test(m)?"انتهت الجلسة. سجّلي الدخول من جديد.":"لم يُحفظ التغيير: "+m};
 async function put(t,rows){rows=[].concat(rows);if(t==="files")rows=rows.map(norm);
- if(!demo){const{error}=await sb.from(t).upsert(rows);if(error){toast(ERR(error));throw error}}
+ if(!demo){/* كل صف يحمل صاحبه، والأعمدة الناقصة تأخذ قيمها الافتراضية لا الفارغة */const own=S.settings.owner;const{error}=await sb.from(t).upsert(rows.map(r=>own&&!r.owner?{...r,owner:own}:r),{defaultToNull:false});if(error){toast(ERR(error));throw error}}
  for(const r of rows){const i=S[t].findIndex(x=>x.id===r.id);i<0?S[t].push(r):S[t][i]={...S[t][i],...r}}
  if(t==="files")sortF(S.files)}
 async function del(t,id){if(!demo){const{error}=await sb.from(t).delete().eq("id",id);if(error){toast(ERR(error));throw error}}S[t]=S[t].filter(x=>x.id!==id)}
